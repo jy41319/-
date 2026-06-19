@@ -1,0 +1,2256 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>从抽象计算到真实机器 | 计算机原理期末大作业展示</title>
+    <meta
+      name="description"
+      content="基于《计算机原理》期末综合大作业制作的高级交互式 HTML 展示页。"
+    />
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #071019;
+        --bg-2: #0d1824;
+        --panel: rgba(15, 25, 37, 0.76);
+        --panel-strong: rgba(22, 34, 49, 0.92);
+        --line: rgba(167, 190, 210, 0.18);
+        --text: #edf5fb;
+        --muted: #9fb0c0;
+        --soft: #cad6df;
+        --accent: #f97316;
+        --accent-2: #22d3ee;
+        --accent-3: #a3e635;
+        --violet: #c084fc;
+        --danger: #fb7185;
+        --shadow: 0 28px 80px rgba(0, 0, 0, 0.32);
+        --radius: 8px;
+      }
+
+      html[data-theme="light"] {
+        color-scheme: light;
+        --bg: #f6f8fb;
+        --bg-2: #e8edf3;
+        --panel: rgba(255, 255, 255, 0.84);
+        --panel-strong: rgba(255, 255, 255, 0.96);
+        --line: rgba(47, 63, 83, 0.16);
+        --text: #172033;
+        --muted: #516173;
+        --soft: #2d3c4f;
+        --shadow: 0 22px 70px rgba(31, 42, 55, 0.14);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: auto;
+      }
+
+      body {
+        margin: 0;
+        min-width: 320px;
+        background:
+          radial-gradient(circle at 16% 18%, rgba(34, 211, 238, 0.11), transparent 24rem),
+          radial-gradient(circle at 82% 6%, rgba(249, 115, 22, 0.12), transparent 30rem),
+          linear-gradient(180deg, var(--bg), var(--bg-2));
+        color: var(--text);
+        font-family:
+          Inter,
+          "PingFang SC",
+          "Microsoft YaHei",
+          "Noto Sans CJK SC",
+          system-ui,
+          -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          sans-serif;
+        font-synthesis: none;
+        text-rendering: optimizeLegibility;
+      }
+
+      body::before {
+        position: fixed;
+        inset: 0;
+        z-index: -2;
+        content: "";
+        background-image:
+          linear-gradient(var(--line) 1px, transparent 1px),
+          linear-gradient(90deg, var(--line) 1px, transparent 1px);
+        background-size: 48px 48px;
+        mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.8), transparent 80%);
+        pointer-events: none;
+      }
+
+      body::after {
+        position: fixed;
+        inset: auto 0 0;
+        z-index: -1;
+        height: 38vh;
+        content: "";
+        background: linear-gradient(to top, rgba(0, 0, 0, 0.4), transparent);
+        pointer-events: none;
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      button {
+        font: inherit;
+        cursor: pointer;
+      }
+
+      button:focus-visible,
+      a:focus-visible {
+        outline: 2px solid var(--accent-2);
+        outline-offset: 3px;
+      }
+
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+
+      .progress {
+        position: fixed;
+        top: 0;
+        left: 0;
+        z-index: 40;
+        width: 100%;
+        height: 3px;
+        background: transparent;
+      }
+
+      .progress span {
+        display: block;
+        width: 0;
+        height: 100%;
+        background: linear-gradient(90deg, var(--accent), var(--accent-2), var(--accent-3));
+      }
+
+      .nav {
+        position: fixed;
+        top: 16px;
+        left: 16px;
+        right: 16px;
+        z-index: 30;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 10px;
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        background: color-mix(in srgb, var(--panel-strong) 88%, transparent);
+        backdrop-filter: blur(18px);
+        box-shadow: 0 18px 52px rgba(0, 0, 0, 0.18);
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 180px;
+      }
+
+      .brand-mark,
+      .icon-box {
+        display: grid;
+        place-items: center;
+        flex: 0 0 auto;
+        width: 34px;
+        height: 34px;
+        border-radius: var(--radius);
+        color: #08111a;
+        background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      }
+
+      .brand strong,
+      .brand span {
+        display: block;
+      }
+
+      .brand strong {
+        font-size: 14px;
+        letter-spacing: 0;
+      }
+
+      .brand span {
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      .nav-links {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        overflow-x: auto;
+        scrollbar-width: none;
+      }
+
+      .nav-links::-webkit-scrollbar {
+        display: none;
+      }
+
+      .nav-links a,
+      .theme-toggle {
+        min-height: 36px;
+        border: 1px solid transparent;
+        border-radius: var(--radius);
+        color: var(--muted);
+        background: transparent;
+        padding: 8px 11px;
+        font-size: 13px;
+        font-weight: 800;
+        white-space: nowrap;
+        transition: color 180ms ease, border-color 180ms ease, background 180ms ease;
+      }
+
+      .nav-links a:hover,
+      .nav-links a.active,
+      .theme-toggle:hover {
+        color: var(--text);
+        border-color: var(--line);
+        background: color-mix(in srgb, var(--accent) 12%, transparent);
+      }
+
+      .theme-toggle {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        color: var(--text);
+      }
+
+      .icon {
+        width: 18px;
+        height: 18px;
+        stroke: currentColor;
+        stroke-width: 2;
+        fill: none;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+
+      .hero {
+        position: relative;
+        display: grid;
+        min-height: min(920px, 100vh);
+        padding: 118px 24px 42px;
+        overflow: hidden;
+      }
+
+      .hero-media {
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+      }
+
+      .hero-media img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center;
+        filter: saturate(1.05) contrast(1.03);
+        transform: scale(1.02);
+      }
+
+      .hero-media::after {
+        position: absolute;
+        inset: 0;
+        content: "";
+        background:
+          linear-gradient(90deg, rgba(7, 16, 25, 0.94), rgba(7, 16, 25, 0.56) 42%, rgba(7, 16, 25, 0.12) 76%),
+          linear-gradient(180deg, rgba(7, 16, 25, 0.28), rgba(7, 16, 25, 0.85));
+      }
+
+      html[data-theme="light"] .hero-media::after {
+        background:
+          linear-gradient(90deg, rgba(246, 248, 251, 0.94), rgba(246, 248, 251, 0.66) 42%, rgba(246, 248, 251, 0.16) 76%),
+          linear-gradient(180deg, rgba(246, 248, 251, 0.18), rgba(246, 248, 251, 0.9));
+      }
+
+      .hero-inner,
+      .section-inner {
+        width: min(1200px, 100%);
+        margin: 0 auto;
+      }
+
+      .hero-inner {
+        display: grid;
+        align-content: center;
+        gap: 30px;
+      }
+
+      .hero-meta {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+        width: fit-content;
+      }
+
+      .kicker,
+      .submitter-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        width: fit-content;
+        border: 1px solid rgba(249, 115, 22, 0.38);
+        border-radius: var(--radius);
+        background: rgba(249, 115, 22, 0.12);
+        color: #fed7aa;
+        padding: 8px 10px;
+        font-size: 12px;
+        font-weight: 900;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      .submitter-tag {
+        border-color: rgba(34, 211, 238, 0.34);
+        background: rgba(34, 211, 238, 0.1);
+        color: #bae6fd;
+        letter-spacing: 0;
+        text-transform: none;
+      }
+
+      html[data-theme="light"] .kicker {
+        color: #9a3412;
+        background: rgba(249, 115, 22, 0.12);
+      }
+
+      html[data-theme="light"] .submitter-tag {
+        color: #075985;
+        background: rgba(34, 211, 238, 0.12);
+      }
+
+      .hero-copy {
+        max-width: 760px;
+      }
+
+      .hero h1 {
+        margin-top: 18px;
+        max-width: 760px;
+        font-size: clamp(38px, 5.8vw, 72px);
+        line-height: 0.96;
+        letter-spacing: 0;
+      }
+
+      .hero h1 span {
+        color: transparent;
+        background: linear-gradient(90deg, var(--text), #fed7aa 38%, var(--accent-2));
+        -webkit-background-clip: text;
+        background-clip: text;
+      }
+
+      .hero-copy p {
+        max-width: 660px;
+        margin-top: 16px;
+        color: var(--soft);
+        font-size: clamp(15px, 1.6vw, 18px);
+        line-height: 1.68;
+      }
+
+      .hero-actions,
+      .hero-stats,
+      .question-hub,
+      .quick-map,
+      .pipeline,
+      .chapter-grid,
+      .detail-grid,
+      .cards,
+      .legend-row,
+      .footer-links {
+        display: grid;
+        gap: 12px;
+      }
+
+      .hero-actions {
+        grid-template-columns: repeat(2, max-content);
+        margin-top: 30px;
+      }
+
+      .button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+        min-height: 44px;
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        padding: 0 15px;
+        background: var(--panel-strong);
+        color: var(--text);
+        font-weight: 900;
+        transition: transform 180ms ease, border-color 180ms ease, background 180ms ease;
+      }
+
+      .button.primary {
+        border-color: transparent;
+        background: linear-gradient(135deg, var(--accent), #fbbf24);
+        color: #111827;
+      }
+
+      .button:hover {
+        transform: translateY(-1px);
+        border-color: color-mix(in srgb, var(--accent-2) 46%, var(--line));
+      }
+
+      .hero-stats {
+        grid-template-columns: repeat(4, minmax(120px, 1fr));
+        max-width: 760px;
+      }
+
+      .stat {
+        min-height: 96px;
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        background: color-mix(in srgb, var(--panel) 82%, transparent);
+        backdrop-filter: blur(16px);
+        padding: 16px;
+      }
+
+      .stat strong {
+        display: block;
+        color: var(--text);
+        font-size: clamp(26px, 4vw, 38px);
+        line-height: 1;
+      }
+
+      .stat span {
+        display: block;
+        margin-top: 8px;
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.35;
+      }
+
+      .question-hub {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        width: min(100%, 1040px);
+      }
+
+      .question-card {
+        position: relative;
+        min-height: 138px;
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        background: color-mix(in srgb, var(--panel) 88%, transparent);
+        backdrop-filter: blur(16px);
+        box-shadow: var(--shadow);
+        padding: 15px;
+        overflow: hidden;
+        transition: transform 180ms ease, border-color 180ms ease, background 180ms ease;
+      }
+
+      .question-card::before {
+        position: absolute;
+        inset: 0;
+        content: "";
+        opacity: 0.7;
+        background: linear-gradient(135deg, color-mix(in srgb, var(--q-color) 20%, transparent), transparent 64%);
+      }
+
+      .question-card > * {
+        position: relative;
+      }
+
+      .question-card:hover {
+        transform: translateY(-2px);
+        border-color: color-mix(in srgb, var(--q-color) 64%, var(--line));
+        background: color-mix(in srgb, var(--panel-strong) 92%, transparent);
+      }
+
+      .question-card small {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        color: var(--q-color);
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-size: 12px;
+        font-weight: 900;
+      }
+
+      .question-card h2 {
+        margin-top: 13px;
+        font-size: clamp(17px, 1.8vw, 22px);
+        line-height: 1.2;
+      }
+
+      .question-card p {
+        margin-top: 8px;
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.48;
+      }
+
+      html[data-theme="light"] .question-card,
+      html[data-theme="light"] .subquestion,
+      html[data-theme="light"] .glass-panel,
+      html[data-theme="light"] .card {
+        background: rgba(255, 255, 255, 0.94);
+      }
+
+      .question-detail {
+        display: none;
+        min-height: 100vh;
+        padding-top: 118px;
+        scroll-margin-top: 132px;
+      }
+
+      .question-detail.active {
+        display: block;
+        animation: pageEnter 360ms ease-out both;
+      }
+
+      .hero.view-enter {
+        animation: pageEnter 360ms ease-out both;
+      }
+
+      body.view-transitioning .nav {
+        animation: navPulse 360ms ease-out both;
+      }
+
+      body.detail-mode .hero,
+      body.detail-mode .footer {
+        display: none;
+      }
+
+      body.detail-mode {
+        background:
+          radial-gradient(circle at 16% 18%, rgba(34, 211, 238, 0.08), transparent 24rem),
+          radial-gradient(circle at 82% 6%, rgba(249, 115, 22, 0.09), transparent 30rem),
+          linear-gradient(180deg, var(--bg), var(--bg-2));
+      }
+
+      .detail-toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        margin-bottom: 18px;
+      }
+
+      .back-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 42px;
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        background: color-mix(in srgb, var(--panel-strong) 90%, transparent);
+        color: var(--text);
+        padding: 0 13px;
+        font-weight: 900;
+        transition: transform 180ms ease, border-color 180ms ease, background 180ms ease;
+      }
+
+      .back-button:hover {
+        transform: translateY(-1px);
+        border-color: color-mix(in srgb, var(--q-color) 58%, var(--line));
+        background: color-mix(in srgb, var(--q-color) 14%, var(--panel-strong));
+      }
+
+      .question-title {
+        display: grid;
+        grid-template-columns: 86px minmax(0, 1fr);
+        gap: 22px;
+        align-items: start;
+        margin-bottom: 28px;
+      }
+
+      .question-detail.active .question-title {
+        animation: softRise 360ms ease-out both;
+      }
+
+      .question-index {
+        display: grid;
+        place-items: center;
+        min-height: 70px;
+        border: 1px solid color-mix(in srgb, var(--q-color) 54%, var(--line));
+        border-radius: var(--radius);
+        background: color-mix(in srgb, var(--q-color) 15%, transparent);
+        color: var(--q-color);
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-size: 28px;
+        font-weight: 900;
+      }
+
+      .question-title h2 {
+        color: var(--text);
+      }
+
+      .question-title p {
+        margin-top: 14px;
+        color: var(--muted);
+        font-size: 16px;
+        line-height: 1.72;
+      }
+
+      .detail-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: stretch;
+        gap: 18px;
+      }
+
+      .subquestion {
+        display: flex;
+        flex-direction: column;
+        min-height: auto;
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        background: var(--panel);
+        box-shadow: var(--shadow);
+        padding: 22px;
+        overflow: hidden;
+      }
+
+      .question-detail.active .subquestion {
+        animation: cardEnter 420ms ease-out both;
+      }
+
+      .question-detail.active .subquestion:nth-child(1) {
+        animation-delay: 40ms;
+      }
+
+      .question-detail.active .subquestion:nth-child(2) {
+        animation-delay: 80ms;
+      }
+
+      .question-detail.active .subquestion:nth-child(3) {
+        animation-delay: 120ms;
+      }
+
+      .question-detail.active .subquestion:nth-child(4) {
+        animation-delay: 160ms;
+      }
+
+      .question-detail.active .subquestion:nth-child(5) {
+        animation-delay: 200ms;
+      }
+
+      .question-detail.active .subquestion:nth-child(6) {
+        animation-delay: 240ms;
+      }
+
+      .question-detail.active .subquestion:nth-child(7) {
+        animation-delay: 280ms;
+      }
+
+      .answer-body {
+        display: grid;
+        gap: 12px;
+        margin-top: 18px;
+      }
+
+      .answer-body p {
+        margin: 0;
+        color: var(--muted);
+        line-height: 1.76;
+      }
+
+      .subquestion.full {
+        grid-column: 1 / -1;
+      }
+
+      .subquestion h3 {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        color: var(--text);
+        font-size: 19px;
+        line-height: 1.42;
+        margin: 0;
+      }
+
+      .subquestion h3 span {
+        flex: 0 0 auto;
+        border-radius: var(--radius);
+        background: color-mix(in srgb, var(--q-color) 18%, transparent);
+        color: var(--q-color);
+        padding: 4px 8px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-size: 12px;
+        font-weight: 900;
+        line-height: 1.2;
+        margin-top: 2px;
+      }
+
+      .subquestion p {
+        margin-top: 0;
+        color: var(--muted);
+        line-height: 1.76;
+      }
+
+      .answer-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: auto;
+        padding-top: 18px;
+      }
+
+      .answer-tags span {
+        border-radius: var(--radius);
+        background: color-mix(in srgb, var(--q-color) 13%, transparent);
+        color: color-mix(in srgb, var(--q-color) 82%, var(--text));
+        padding: 6px 8px;
+        font-size: 12px;
+        font-weight: 900;
+      }
+
+      .section {
+        padding: 84px 24px;
+      }
+
+      .section.compact {
+        padding-top: 34px;
+      }
+
+      #map,
+      #instruction,
+      #chapters,
+      #systems,
+      #summary {
+        display: none;
+      }
+
+      .section-head {
+        display: grid;
+        gap: 12px;
+        max-width: 840px;
+        margin-bottom: 28px;
+      }
+
+      .eyebrow {
+        color: var(--accent);
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-size: 12px;
+        font-weight: 900;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      .section h2 {
+        font-size: clamp(30px, 5vw, 58px);
+        line-height: 1.04;
+        letter-spacing: 0;
+      }
+
+      .section-head p {
+        color: var(--muted);
+        font-size: 17px;
+        line-height: 1.75;
+      }
+
+      .quick-map {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+      }
+
+      .map-node {
+        position: relative;
+        display: grid;
+        min-height: 178px;
+        align-content: space-between;
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        background: var(--panel);
+        box-shadow: var(--shadow);
+        padding: 16px;
+        overflow: hidden;
+      }
+
+      .map-node::before {
+        position: absolute;
+        inset: 0;
+        content: "";
+        opacity: 0.75;
+        background: linear-gradient(135deg, color-mix(in srgb, var(--node-color) 22%, transparent), transparent 62%);
+      }
+
+      .map-node > * {
+        position: relative;
+      }
+
+      .map-node small {
+        color: var(--node-color);
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-weight: 900;
+      }
+
+      .map-node h3 {
+        margin-top: 12px;
+        font-size: 18px;
+        line-height: 1.25;
+      }
+
+      .map-node p {
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.55;
+      }
+
+      .pipeline {
+        grid-template-columns: 1.1fr 0.9fr;
+        align-items: stretch;
+      }
+
+      .glass-panel {
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        background: var(--panel);
+        box-shadow: var(--shadow);
+        padding: 22px;
+      }
+
+      .flow {
+        display: grid;
+        gap: 14px;
+      }
+
+      .flow-step {
+        display: grid;
+        grid-template-columns: 42px minmax(0, 1fr);
+        gap: 13px;
+        align-items: start;
+        padding: 14px;
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        background: color-mix(in srgb, var(--panel-strong) 76%, transparent);
+      }
+
+      .flow-step .icon-box {
+        color: #06101a;
+        background: linear-gradient(135deg, var(--step-color), color-mix(in srgb, var(--step-color) 45%, white));
+      }
+
+      .flow-step h3 {
+        font-size: 18px;
+      }
+
+      .flow-step p {
+        margin-top: 6px;
+        color: var(--muted);
+        line-height: 1.62;
+      }
+
+      .chip-stack {
+        position: sticky;
+        top: 100px;
+        min-height: 100%;
+        display: grid;
+        align-content: center;
+        gap: 16px;
+      }
+
+      .chip-visual {
+        position: relative;
+        aspect-ratio: 1 / 0.86;
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        background:
+          linear-gradient(135deg, rgba(34, 211, 238, 0.14), transparent),
+          repeating-linear-gradient(90deg, transparent 0 18px, rgba(255, 255, 255, 0.06) 18px 19px),
+          #0b1420;
+        overflow: hidden;
+      }
+
+      html[data-theme="light"] .chip-visual {
+        background:
+          linear-gradient(135deg, rgba(34, 211, 238, 0.16), transparent),
+          repeating-linear-gradient(90deg, transparent 0 18px, rgba(23, 32, 51, 0.06) 18px 19px),
+          #edf2f7;
+      }
+
+      .die {
+        position: absolute;
+        inset: 23% 25%;
+        border: 1px solid rgba(255, 255, 255, 0.28);
+        border-radius: var(--radius);
+        background:
+          linear-gradient(135deg, rgba(249, 115, 22, 0.84), rgba(34, 211, 238, 0.32)),
+          repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.18) 0 1px, transparent 1px 17px),
+          repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.16) 0 1px, transparent 1px 17px);
+        box-shadow: 0 0 50px rgba(249, 115, 22, 0.42);
+      }
+
+      .bus {
+        position: absolute;
+        background: var(--accent);
+        box-shadow: 0 0 18px rgba(249, 115, 22, 0.5);
+      }
+
+      .bus.h1 {
+        left: 8%;
+        right: 8%;
+        top: 50%;
+        height: 2px;
+      }
+
+      .bus.h2 {
+        left: 19%;
+        right: 19%;
+        top: 30%;
+        height: 1px;
+      }
+
+      .bus.v1 {
+        top: 12%;
+        bottom: 12%;
+        left: 50%;
+        width: 2px;
+      }
+
+      .bus.v2 {
+        top: 18%;
+        bottom: 18%;
+        left: 70%;
+        width: 1px;
+      }
+
+      .pulse-dot {
+        position: absolute;
+        width: 9px;
+        height: 9px;
+        border-radius: 999px;
+        background: #fff7ed;
+        box-shadow: 0 0 20px rgba(249, 115, 22, 0.95);
+        animation: signal 4.4s ease-in-out infinite;
+      }
+
+      .pulse-dot:nth-of-type(7) {
+        top: 49%;
+        left: 10%;
+      }
+
+      .pulse-dot:nth-of-type(8) {
+        top: 29%;
+        left: 68%;
+        animation-delay: 1.1s;
+      }
+
+      .pulse-dot:nth-of-type(9) {
+        top: 76%;
+        left: 50%;
+        animation-delay: 2.2s;
+      }
+
+      @keyframes signal {
+        0%,
+        100% {
+          transform: translate3d(0, 0, 0) scale(0.8);
+          opacity: 0.22;
+        }
+
+        45% {
+          transform: translate3d(110px, -24px, 0) scale(1);
+          opacity: 1;
+        }
+      }
+
+      .chapter-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .chapter {
+        display: grid;
+        gap: 16px;
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        background: var(--panel);
+        box-shadow: var(--shadow);
+        padding: 18px;
+      }
+
+      .chapter-top {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .chapter-num {
+        color: var(--accent-2);
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-weight: 900;
+      }
+
+      .chapter h3 {
+        margin-top: 8px;
+        font-size: 22px;
+        line-height: 1.22;
+      }
+
+      .chapter p,
+      .mini-list li,
+      .compare-table td {
+        color: var(--muted);
+        line-height: 1.62;
+      }
+
+      .mini-list {
+        display: grid;
+        gap: 9px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .mini-list li {
+        position: relative;
+        padding-left: 16px;
+        font-size: 14px;
+      }
+
+      .mini-list li::before {
+        position: absolute;
+        top: 0.68em;
+        left: 0;
+        width: 6px;
+        height: 6px;
+        border-radius: 999px;
+        content: "";
+        background: var(--accent);
+      }
+
+      .cards {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .card {
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        background: var(--panel);
+        padding: 18px;
+      }
+
+      .card h3 {
+        font-size: 20px;
+      }
+
+      .card p {
+        margin-top: 10px;
+        color: var(--muted);
+        line-height: 1.66;
+      }
+
+      .compare-table {
+        width: 100%;
+        border-collapse: collapse;
+        overflow: hidden;
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        background: var(--panel);
+      }
+
+      .compare-table th,
+      .compare-table td {
+        border-bottom: 1px solid var(--line);
+        padding: 14px;
+        text-align: left;
+        vertical-align: top;
+      }
+
+      .compare-table th {
+        color: var(--text);
+        background: color-mix(in srgb, var(--accent-2) 12%, transparent);
+        font-size: 14px;
+      }
+
+      .compare-table tr:last-child td {
+        border-bottom: 0;
+      }
+
+      .layer-board {
+        display: grid;
+        gap: 12px;
+        padding: 18px;
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        background: var(--panel);
+        box-shadow: var(--shadow);
+      }
+
+      .layer-row {
+        display: grid;
+        grid-template-columns: 150px minmax(0, 1fr) 110px;
+        gap: 14px;
+        align-items: center;
+        min-height: 62px;
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        background: color-mix(in srgb, var(--panel-strong) 78%, transparent);
+        padding: 12px;
+      }
+
+      .layer-row strong {
+        color: var(--text);
+      }
+
+      .layer-row span,
+      .layer-row p {
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.45;
+      }
+
+      .badge {
+        justify-self: end;
+        border-radius: var(--radius);
+        background: color-mix(in srgb, var(--badge-color) 18%, transparent);
+        color: var(--badge-color);
+        padding: 7px 9px;
+        font-size: 12px;
+        font-weight: 900;
+      }
+
+      .quote {
+        border-left: 4px solid var(--accent);
+        background: color-mix(in srgb, var(--accent) 10%, transparent);
+        padding: 20px;
+        color: var(--soft);
+        font-size: clamp(19px, 3vw, 28px);
+        line-height: 1.55;
+      }
+
+      .legend-row {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+
+      .legend {
+        min-height: 128px;
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        background: var(--panel);
+        padding: 16px;
+      }
+
+      .legend strong {
+        color: var(--legend-color);
+        font-size: 24px;
+      }
+
+      .legend p {
+        margin-top: 8px;
+        color: var(--muted);
+        line-height: 1.55;
+      }
+
+      .footer {
+        padding: 44px 24px 54px;
+        border-top: 1px solid var(--line);
+        background: color-mix(in srgb, var(--panel) 62%, transparent);
+      }
+
+      .footer-inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        width: min(1200px, 100%);
+        margin: 0 auto;
+      }
+
+      .footer p {
+        color: var(--muted);
+        line-height: 1.55;
+      }
+
+      .footer-links {
+        grid-auto-flow: column;
+      }
+
+      .reveal {
+        transform: translateY(22px);
+        opacity: 0;
+        transition: transform 560ms ease, opacity 560ms ease;
+      }
+
+      .reveal.visible {
+        transform: translateY(0);
+        opacity: 1;
+      }
+
+      @keyframes pageEnter {
+        from {
+          opacity: 0;
+          transform: translateY(12px);
+          filter: blur(4px);
+        }
+
+        to {
+          opacity: 1;
+          transform: translateY(0);
+          filter: blur(0);
+        }
+      }
+
+      @keyframes softRise {
+        from {
+          opacity: 0;
+          transform: translateY(16px);
+        }
+
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      @keyframes cardEnter {
+        from {
+          opacity: 0;
+          transform: translateY(18px);
+        }
+
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      @keyframes navPulse {
+        0% {
+          transform: translateY(-2px);
+        }
+
+        100% {
+          transform: translateY(0);
+        }
+      }
+
+      @media (max-width: 980px) {
+        .nav {
+          align-items: flex-start;
+        }
+
+        .brand {
+          min-width: 148px;
+        }
+
+        .hero {
+          min-height: auto;
+          padding-top: 112px;
+        }
+
+        .hero-stats,
+        .question-hub,
+        .quick-map,
+        .pipeline,
+        .chapter-grid,
+        .detail-grid,
+        .cards,
+        .legend-row {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .chip-stack {
+          position: static;
+        }
+      }
+
+      @media (max-width: 720px) {
+        .nav {
+          left: 10px;
+          right: 10px;
+          display: grid;
+          grid-template-columns: 1fr auto;
+          gap: 10px;
+        }
+
+        .nav-links {
+          grid-column: 1 / -1;
+          order: 3;
+        }
+
+        .hero {
+          padding: 146px 16px 34px;
+        }
+
+        .hero-media img {
+          object-position: 62% center;
+        }
+
+        .hero-actions,
+        .hero-stats,
+        .question-hub,
+        .quick-map,
+        .pipeline,
+        .chapter-grid,
+        .detail-grid,
+        .cards,
+        .legend-row,
+        .footer-links {
+          grid-template-columns: 1fr;
+        }
+
+        .question-title {
+          grid-template-columns: 1fr;
+        }
+
+        .question-index {
+          width: 76px;
+        }
+
+        .subquestion {
+          padding: 18px;
+        }
+
+        .answer-body {
+          margin-top: 14px;
+        }
+
+        .section {
+          padding: 58px 16px;
+        }
+
+        .question-detail {
+          padding-top: 146px;
+        }
+
+        .map-node {
+          min-height: 148px;
+        }
+
+        .layer-row {
+          grid-template-columns: 1fr;
+        }
+
+        .badge {
+          justify-self: start;
+        }
+
+        .footer-inner {
+          display: grid;
+        }
+
+        .compare-table {
+          display: block;
+          overflow-x: auto;
+          white-space: nowrap;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          scroll-behavior: auto !important;
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 1ms !important;
+        }
+
+        .reveal {
+          transform: none;
+          opacity: 1;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="progress" aria-hidden="true"><span id="progressBar"></span></div>
+
+    <nav class="nav" aria-label="主导航">
+      <a class="brand" href="#top" aria-label="回到顶部">
+        <span class="brand-mark" aria-hidden="true">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M4 7h16M4 17h16M7 4v16M17 4v16" /></svg>
+        </span>
+        <span>
+          <strong>计算机原理</strong>
+          <span>Final Showcase</span>
+        </span>
+      </a>
+      <div class="nav-links" id="navLinks">
+        <a href="#questions">目录</a>
+        <a href="#q1">Q1</a>
+        <a href="#q2">Q2</a>
+        <a href="#q3">Q3</a>
+        <a href="#q4">Q4</a>
+        <a href="#q5">Q5</a>
+        <a href="#q6">Q6</a>
+      </div>
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="切换明暗主题">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M12 3v2M12 19v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M3 12h2M19 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4" /><circle cx="12" cy="12" r="4" /></svg>
+        Theme
+      </button>
+    </nav>
+
+    <header class="hero" id="top">
+      <div class="hero-media" aria-hidden="true">
+        <img src="assets/hero-compute-machine.png" alt="" />
+      </div>
+      <div class="hero-inner">
+        <div class="hero-copy reveal visible">
+          <div class="hero-meta">
+            <div class="kicker">
+              <svg class="icon" viewBox="0 0 24 24"><path d="M4 12h4l2-7 4 14 2-7h4" /></svg>
+              2026 年 6 月 · 期末综合大作业
+            </div>
+            <div class="submitter-tag">
+              <svg class="icon" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M22 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /></svg>
+              作业提交人：朱文达251620334，曹张宁251620218
+            </div>
+          </div>
+          <h1>问题目录</h1>
+          <p>
+            点击任意问题即可进入该题详情页，每一题下面继续展开 1.1、1.2、1.3 等小问题与详细回答
+          </p>
+        </div>
+        <div class="question-hub reveal visible" id="questions">
+          <a class="question-card" href="#q1" style="--q-color: #22d3ee">
+            <small>Q01 <svg class="icon" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></svg></small>
+            <h2>从图灵机到状态机：计算机为什么能计算？</h2>
+            <p>回答计算的逻辑基础、图灵完备、状态机，以及复杂系统如何被有限状态描述。</p>
+          </a>
+          <a class="question-card" href="#q2" style="--q-color: #f97316">
+            <small>Q02 <svg class="icon" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></svg></small>
+            <h2>CPU、指令集与微架构：一条指令到底怎么跑起来？</h2>
+            <p>回答存储层级、取指译码执行提交、ISA、微码、uops 与流水线。</p>
+          </a>
+          <a class="question-card" href="#q3" style="--q-color: #a3e635">
+            <small>Q03 <svg class="icon" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></svg></small>
+            <h2>GPU 与 CUDA：为什么 GPU 适合大规模并行计算？</h2>
+            <p>回答 CPU/GPU 差异、CUDA 体系、kernel launch、线程组织与 PTX/SASS。</p>
+          </a>
+          <a class="question-card" href="#q4" style="--q-color: #c084fc">
+            <small>Q04 <svg class="icon" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></svg></small>
+            <h2>从源码到硬件：编译器、链接器、加载器与系统调用</h2>
+            <p>回答源码如何变成可执行文件，运行时是什么，API/ABI 与系统调用的边界。</p>
+          </a>
+          <a class="question-card" href="#q5" style="--q-color: #fb7185">
+            <small>Q05 <svg class="icon" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></svg></small>
+            <h2>驱动、固件与硬件控制：操作系统如何真正控制设备？</h2>
+            <p>回答驱动与固件的职责分工，以及 cudaLaunchKernel / glDrawElements 的设备链路。</p>
+          </a>
+          <a class="question-card" href="#q6" style="--q-color: #38bdf8">
+            <small>Q06 <svg class="icon" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></svg></small>
+            <h2>文件系统、ZFS、虚拟机与容器：资源如何被抽象和隔离？</h2>
+            <p>回答设备命名、文件系统位置、ZFS、HBA/RAID、VM、Docker 与 Kubernetes。</p>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="section question-detail" id="q1" style="--q-color: #22d3ee">
+        <div class="section-inner">
+          <div class="question-title reveal">
+            <div class="question-index">Q1</div>
+            <div>
+              <div class="eyebrow">Computation Model</div>
+              <h2>从图灵机到状态机：计算机为什么能计算？</h2>
+              <p>这一题回答“计算”的逻辑基础：计算机能把问题编码为符号，把符号放入存储，再按有限规则不断改变状态。</p>
+            </div>
+          </div>
+          <div class="detail-grid">
+            <article class="subquestion reveal">
+              <h3><span>1.1</span>图灵机的基本组成及其现代计算机对应</h3>
+              <p>图灵机由纸带、读写头、有限状态控制器和规则表组成。现代计算机中的内存、磁盘、寄存器、CPU 控制单元、程序计数器、状态寄存器和机器指令，都可以看作这些抽象部件的工程化对应。</p>
+              <div class="answer-tags"><span>纸带=存储</span><span>读写头=访存机制</span><span>规则表=程序/ISA</span></div>
+            </article>
+            <article class="subquestion reveal">
+              <h3><span>1.2</span>什么是图灵完备？为什么需要分支、循环/递归和可增长存储？</h3>
+              <p>图灵完备表示一个系统理论上能模拟图灵机。分支让系统能选择不同路径，循环或递归让规则能重复应用，可增长存储让系统能保存任意规模的中间状态。</p>
+              <div class="answer-tags"><span>选择</span><span>重复</span><span>记忆</span></div>
+            </article>
+            <article class="subquestion reveal">
+              <h3><span>1.3</span>“万物皆可计算”为何是一种逻辑抽象？</h3>
+              <p>它强调许多对象和过程可以被形式化、编码，并用算法描述状态变化。但“可计算”不等于“可快速求解”，也不等于“可准确预测现实”；停机问题、复杂度和现实建模误差都会形成边界。</p>
+              <div class="answer-tags"><span>不可判定</span><span>复杂度</span><span>建模误差</span></div>
+            </article>
+            <article class="subquestion reveal">
+              <h3><span>1.4</span>什么是状态机？DFA 与 NFA 的区别</h3>
+              <p>状态机用状态、输入和转换规则描述系统行为。DFA 在给定状态和输入时下一状态唯一；NFA 允许多个可能下一状态，也可存在空转移。二者在正则语言表达能力上等价，但 NFA 往往更简洁。</p>
+              <div class="answer-tags"><span>DFA=唯一路径</span><span>NFA=多路径</span><span>正则等价</span></div>
+            </article>
+            <article class="subquestion full reveal">
+              <h3><span>1.5</span>用状态机思维理解复杂系统</h3>
+              <p>交易策略可以抽象为空仓、观察、建仓、持仓、退出等状态；恶意程序持久化也可抽象为启动、隐藏、检测、重新注册和等待触发。状态机的价值是明确阶段、触发条件和异常路径，让复杂系统变成可检查的闭环。</p>
+              <div class="answer-tags"><span>交易策略</span><span>安全分析</span><span>异常路径</span><span>控制闭环</span></div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section question-detail" id="q2" style="--q-color: #f97316">
+        <div class="section-inner">
+          <div class="question-title reveal">
+            <div class="question-index">Q2</div>
+            <div>
+              <div class="eyebrow">CPU / ISA / Microarchitecture</div>
+              <h2>CPU、指令集与微架构：一条指令到底怎么跑起来？</h2>
+              <p>这一题解释从 PC 指向机器码，到 CPU 内部取指、译码、执行、访存、写回和提交的全过程。</p>
+            </div>
+          </div>
+          <div class="detail-grid">
+            <article class="subquestion reveal">
+              <h3><span>2.1</span>现代计算机的存储层级</h3>
+              <p>存储层级包括寄存器、L1/L2/L3 Cache、DRAM 和 SSD。越靠近 CPU 越快、越贵、容量越小；越远容量越大、成本越低，但访问延迟更高。</p>
+              <div class="answer-tags"><span>寄存器</span><span>Cache</span><span>DRAM</span><span>SSD</span></div>
+            </article>
+            <article class="subquestion reveal">
+              <h3><span>2.2</span>一条机器指令从 PC 到提交的阶段</h3>
+              <p>典型阶段是 Fetch、Decode、Operand Fetch、Execute、Memory Access、Write Back 和 Commit。Commit 很关键，因为 CPU 内部可以乱序执行，但最终必须按程序顺序提交结果。</p>
+              <div class="answer-tags"><span>取指</span><span>译码</span><span>执行</span><span>提交</span></div>
+            </article>
+            <article class="subquestion reveal">
+              <h3><span>2.3</span>什么是 ISA？为什么 ISA 是 CPU 对外承诺的接口？</h3>
+              <p>ISA 规定指令、寄存器、寻址方式、异常/中断、特权级和编码等程序可见规则。软件只依赖 ISA 承诺，不需要知道 CPU 内部流水线、缓存和乱序执行细节。</p>
+              <div class="answer-tags"><span>软件硬件接口</span><span>程序可见状态</span><span>二进制兼容</span></div>
+            </article>
+            <article class="subquestion reveal">
+              <h3><span>2.4</span>微码、ISA、机器码、uops 与流水线的关系</h3>
+              <p>机器码是 ISA 指令的二进制编码；译码器把机器码拆成 CPU 内部的 uops；复杂指令可由微码辅助实现；流水线让多条指令的不同阶段重叠执行。</p>
+              <div class="answer-tags"><span>机器码</span><span>微码</span><span>uops</span><span>流水线</span></div>
+            </article>
+            <article class="subquestion full reveal">
+              <h3><span>2.5</span>为什么现代 CPU 不能简单理解为顺序执行？</h3>
+              <p>现代 CPU 使用流水线、超标量、乱序执行、分支预测和寄存器重命名来提升性能。正确理解是：ISA 层面提供顺序一致的抽象，微架构层面尽可能并行化和预测化。</p>
+              <div class="answer-tags"><span>乱序执行</span><span>分支预测</span><span>寄存器重命名</span><span>顺序提交</span></div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section question-detail" id="q3" style="--q-color: #a3e635">
+        <div class="section-inner">
+          <div class="question-title reveal">
+            <div class="question-index">Q3</div>
+            <div>
+              <div class="eyebrow">GPU / CUDA</div>
+              <h2>GPU 与 CUDA：为什么 GPU 适合大规模并行计算？</h2>
+              <p>这一题把 GPU 的高吞吐设计目标和 CUDA 的编程、编译、运行、驱动、硬件执行体系串起来。</p>
+            </div>
+          </div>
+          <div class="detail-grid">
+            <article class="subquestion reveal">
+              <h3><span>3.1</span>GPU 和 CPU 的设计目标差异</h3>
+              <p>CPU 面向低延迟、复杂控制和强单核性能；GPU 面向高吞吐、海量并行和规则数据计算。矩阵乘法、图像处理、神经网络等任务适合 GPU。</p>
+              <div class="answer-tags"><span>CPU=少数复杂任务</span><span>GPU=大量相似任务</span></div>
+            </article>
+            <article class="subquestion reveal">
+              <h3><span>3.2</span>什么是 CUDA？</h3>
+              <p>CUDA 是 NVIDIA 的 GPU 通用计算体系，包括编程模型、nvcc 编译工具链、Runtime、Driver 和 GPU 硬件执行体系，不只是一个单独的库。</p>
+              <div class="answer-tags"><span>kernel</span><span>Runtime</span><span>Driver</span><span>SM</span></div>
+            </article>
+            <article class="subquestion reveal">
+              <h3><span>3.3</span>CUDA 程序的典型运行流程</h3>
+              <p>CPU 准备数据，在 GPU global memory 中申请显存，把数据拷入 GPU，发起 kernel launch，GPU 将 block 分配到 SM，以 warp 为单位调度执行，最后把结果拷回主机。</p>
+              <div class="answer-tags"><span>cudaMalloc</span><span>cudaMemcpy</span><span>kernel launch</span></div>
+            </article>
+            <article class="subquestion reveal">
+              <h3><span>3.4</span>什么是 kernel launch？为何不是普通函数调用？</h3>
+              <p>kernel launch 是 CPU 向 GPU 投递并行任务，需要描述 grid、block、thread、shared memory、stream 和参数。它经过 Runtime、Driver、命令缓冲区和 GPU 调度器，通常异步执行。</p>
+              <div class="answer-tags"><span>任务投递</span><span>异步执行</span><span>命令队列</span></div>
+            </article>
+            <article class="subquestion reveal">
+              <h3><span>3.5</span>thread、warp、block、grid、SM、内存与 occupancy 的关系</h3>
+              <p>thread 是逻辑执行单元，warp 是实际调度单位，block 是可共享 shared memory 的线程块，grid 是一次 launch 的 block 集合，SM 是执行 block/warp 的硬件单元。occupancy 表示活跃 warp 占最大可驻留 warp 的比例。</p>
+              <div class="answer-tags"><span>thread</span><span>warp</span><span>block</span><span>SM</span></div>
+            </article>
+            <article class="subquestion reveal">
+              <h3><span>3.6</span>PTX 和 SASS 的区别</h3>
+              <p>PTX 是 NVIDIA GPU 的中间表示或虚拟 ISA，具有一定可移植性；SASS 是面向具体 GPU 架构的机器级指令，是硬件最终执行的形式。</p>
+              <div class="answer-tags"><span>PTX=中间表示</span><span>SASS=最终机器指令</span></div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section question-detail" id="q4" style="--q-color: #c084fc">
+        <div class="section-inner">
+          <div class="question-title reveal">
+            <div class="question-index">Q4</div>
+            <div>
+              <div class="eyebrow">Source To Hardware</div>
+              <h2>从源码到硬件：编译器、链接器、加载器、运行时、系统调用、内核与驱动</h2>
+              <p>这一题回答高级语言源码如何一步步变成真实机器上的进程、内核服务和硬件动作。</p>
+            </div>
+          </div>
+          <div class="detail-grid">
+            <article class="subquestion reveal">
+              <h3><span>4.1</span>源码如何变成可执行文件？</h3>
+              <p>源码先经编译器完成词法、语法、语义、IR、优化和目标代码生成，得到目标文件；多个目标文件和库再由链接器完成符号解析与重定位，生成可执行文件。</p>
+              <div class="answer-tags"><span>编译</span><span>目标文件</span><span>链接</span><span>重定位</span></div>
+            </article>
+            <article class="subquestion reveal">
+              <h3><span>4.2</span>编译器、链接器、加载器分别负责什么？</h3>
+              <p>编译器把源码翻译为目标代码；链接器合并目标文件和库；加载器在程序启动时把可执行文件映射到进程地址空间，形成代码段、数据段、堆、栈和动态库映射。</p>
+              <div class="answer-tags"><span>Compiler</span><span>Linker</span><span>Loader</span></div>
+            </article>
+            <article class="subquestion reveal">
+              <h3><span>4.3</span>什么是运行时？</h3>
+              <p>运行时不是“把程序装进内存”的组件，而是程序运行后支撑语言或编程模型语义的环境，例如 C 运行时、Java/Python 运行时和 CUDA Runtime。</p>
+              <div class="answer-tags"><span>入口初始化</span><span>标准库</span><span>GC</span><span>CUDA Runtime</span></div>
+            </article>
+            <article class="subquestion reveal">
+              <h3><span>4.4</span>API、ABI、libc/CRT、动态库、系统调用的区别</h3>
+              <p>API 是源码层接口，ABI 是二进制层接口。libc/CRT 提供标准库和启动代码，动态库在运行时共享装载，系统调用是用户态请求内核服务的受控入口。</p>
+              <div class="answer-tags"><span>API=源码</span><span>ABI=二进制</span><span>syscall=内核入口</span></div>
+            </article>
+            <article class="subquestion reveal">
+              <h3><span>4.5</span>系统调用为什么不是普通函数调用？</h3>
+              <p>普通函数调用发生在用户态内部；系统调用会通过 syscall/sysenter 等机制陷入内核态，涉及权限级切换、上下文保存、内核栈、系统调用号、参数验证和错误返回。</p>
+              <div class="answer-tags"><span>用户态</span><span>内核态</span><span>权限切换</span></div>
+            </article>
+            <article class="subquestion reveal">
+              <h3><span>4.6</span>用链路解释一次读文件、发网络包或启动 GPU kernel</h3>
+              <p>读文件会经过 API、libc、系统调用、VFS、文件系统、块设备层、存储驱动、SSD 控制器和 DMA。发网络包和启动 GPU kernel 也类似，都是从应用接口下沉到内核、驱动、设备命令和硬件执行。</p>
+              <div class="answer-tags"><span>VFS</span><span>DMA</span><span>网络栈</span><span>GPU Driver</span></div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section question-detail" id="q5" style="--q-color: #fb7185">
+        <div class="section-inner">
+          <div class="question-title reveal">
+            <div class="question-index">Q5</div>
+            <div>
+              <div class="eyebrow">Driver / Firmware</div>
+              <h2>驱动、固件与硬件控制：操作系统如何真正控制设备？</h2>
+              <p>这一题回答 OS 并不是直接理解所有硬件，而是通过驱动和设备内部固件分层协作。</p>
+            </div>
+          </div>
+          <div class="detail-grid">
+            <article class="subquestion reveal">
+              <h3><span>5.1</span>什么是驱动？</h3>
+              <p>驱动是操作系统中的硬件控制软件，它把 OS 的通用请求翻译成具体设备能理解的命令，负责寄存器配置、DMA 描述符、中断处理、错误恢复等设备细节。</p>
+              <div class="answer-tags"><span>硬件翻译员</span><span>内核协作</span><span>设备命令</span></div>
+            </article>
+            <article class="subquestion reveal">
+              <h3><span>5.2</span>GPU 驱动通常负责哪些工作？</h3>
+              <p>GPU 驱动负责硬件初始化、显存管理、API 翻译、命令提交、中断同步、上下文切换、任务调度、功耗温控和错误恢复。</p>
+              <div class="answer-tags"><span>显存管理</span><span>命令缓冲区</span><span>上下文切换</span><span>调度</span></div>
+            </article>
+            <article class="subquestion reveal">
+              <h3><span>5.3</span>什么是固件？它运行在哪里？</h3>
+              <p>固件运行在设备内部控制器或微控制器上，比驱动更靠近硬件。GPU、网卡、SSD、键鼠等设备都可能依靠固件完成内部初始化、队列、纠错、协议卸载或传感器处理。</p>
+              <div class="answer-tags"><span>设备内部</span><span>低级控制</span><span>时序管理</span></div>
+            </article>
+            <article class="subquestion reveal">
+              <h3><span>5.4</span>驱动和固件的本质区别</h3>
+              <p>驱动运行在主机 OS 中，面向应用、API、权限和资源管理；固件运行在设备内部，面向电路、寄存器、传感器和时序。驱动偏对外抽象，固件偏对内控制。</p>
+              <div class="answer-tags"><span>Driver=对外</span><span>Firmware=对内</span><span>分层协作</span></div>
+            </article>
+            <article class="subquestion reveal">
+              <h3><span>5.5</span>为什么不能把所有逻辑都放进驱动或固件？</h3>
+              <p>全放驱动会增加内核复杂度和崩溃风险，也不适合实时低级控制；全放固件会增加设备成本和升级风险，也难以理解 OS 的进程、权限、虚拟内存和多用户隔离。</p>
+              <div class="answer-tags"><span>内核风险</span><span>实时性</span><span>升级风险</span><span>权限管理</span></div>
+            </article>
+            <article class="subquestion reveal">
+              <h3><span>5.6</span>以 cudaLaunchKernel 或 glDrawElements 为例分析执行链路</h3>
+              <p>应用调用 Runtime/API，驱动确认上下文、显存地址和任务依赖，构造命令缓冲区，通过 doorbell 或队列通知 GPU。GPU 固件或硬件调度器读取命令，将 block 安排到 SM 上执行，完成后通知 CPU。</p>
+              <div class="answer-tags"><span>Runtime</span><span>Driver</span><span>doorbell</span><span>SM 执行</span></div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section question-detail" id="q6" style="--q-color: #38bdf8">
+        <div class="section-inner">
+          <div class="question-title reveal">
+            <div class="question-index">Q6</div>
+            <div>
+              <div class="eyebrow">Filesystem / Virtualization / Container</div>
+              <h2>文件系统、ZFS、虚拟机与容器：计算机资源如何被抽象和隔离？</h2>
+              <p>这一题回答磁盘、文件、存储池、虚拟硬件、容器运行时和编排系统如何共同塑造“资源抽象”。</p>
+            </div>
+          </div>
+          <div class="detail-grid">
+            <article class="subquestion reveal">
+              <h3><span>6.1</span>/dev/sdb1 代表什么？为什么 fstab 不宜写死 /dev/sdX？</h3>
+              <p>/dev/sdb1 表示第二块 SCSI/SATA/USB 类块设备上的第一个分区，但 sdX 取决于枚举顺序，不保证稳定。fstab 更应使用 UUID、PARTUUID 或 LABEL。</p>
+              <div class="answer-tags"><span>块设备</span><span>分区</span><span>UUID 更稳定</span></div>
+            </article>
+            <article class="subquestion reveal">
+              <h3><span>6.2</span>分区和文件夹的区别；文件系统到底在哪里？</h3>
+              <p>分区是磁盘上的物理或逻辑区域，文件夹是文件系统内部的目录对象。文件系统既在硬盘上保存 superblock、inode、目录项和数据块，也在 OS 中依靠文件系统驱动被解释。</p>
+              <div class="answer-tags"><span>分区=块设备边界</span><span>目录=文件系统对象</span><span>inode</span></div>
+            </article>
+            <article class="subquestion reveal">
+              <h3><span>6.3</span>ZFS 为什么是一体化存储系统？</h3>
+              <p>ZFS 把文件系统、卷管理、RAID、校验、快照、压缩和自修复整合在一起。它同时理解文件语义和底层块布局，因此能做端到端校验与一致性管理。</p>
+              <div class="answer-tags"><span>存储池</span><span>写时复制</span><span>端到端校验</span><span>自修复</span></div>
+            </article>
+            <article class="subquestion reveal">
+              <h3><span>6.4</span>HBA 和 RAID 卡的区别；为什么 ZFS 推荐 HBA IT 模式？</h3>
+              <p>RAID 卡会把多块盘隐藏成逻辑盘，HBA 更透明地把硬盘连接给系统。ZFS 希望直接看到每块真实硬盘，才能自己完成校验、冗余、自修复和故障定位。</p>
+              <div class="answer-tags"><span>HBA 透明</span><span>RAID 隐藏细节</span><span>ZFS 直接管盘</span></div>
+            </article>
+            <article class="subquestion reveal">
+              <h3><span>6.5</span>虚拟机的本质是什么？</h3>
+              <p>虚拟机是 Hypervisor 为 Guest OS 构造的虚拟硬件环境。Guest OS 看到 vCPU、虚拟内存、虚拟磁盘和虚拟网卡，但背后由 Hypervisor 映射到宿主机真实资源。</p>
+              <div class="answer-tags"><span>Hypervisor</span><span>Guest OS</span><span>虚拟硬件</span></div>
+            </article>
+            <article class="subquestion reveal">
+              <h3><span>6.6</span>VM Entry、VM Exit、VT-x/AMD-V、EPT/NPT</h3>
+              <p>VM Entry 是进入 Guest 执行，VM Exit 是敏感操作退出到 Hypervisor。VT-x/AMD-V 提供硬件虚拟化支持，EPT/NPT 用二级地址转换把 Guest 物理地址映射到宿主机真实物理地址。</p>
+              <div class="answer-tags"><span>VM Entry</span><span>VM Exit</span><span>EPT/NPT</span></div>
+            </article>
+            <article class="subquestion full reveal">
+              <h3><span>6.7</span>Docker、containerd、Kubernetes 和 Hypervisor 的位置关系</h3>
+              <p>Hypervisor 提供虚拟硬件和 Guest OS；Docker/containerd 属于容器运行层，容器通常共享宿主机内核；Kubernetes 位于更高层，负责跨节点调度、服务发现、滚动更新、扩缩容和故障恢复。</p>
+              <div class="answer-tags"><span>VM=硬件虚拟化</span><span>容器=OS 层隔离</span><span>K8s=编排</span></div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section compact" id="map">
+        <div class="section-inner">
+          <div class="section-head reveal">
+            <div class="eyebrow">Core Narrative</div>
+            <h2>全文主线不是概念清单，而是一条映射链。</h2>
+            <p>
+              从图灵机到容器编排，每一层都向上提供更简洁的接口，向下完成更复杂的翻译。展示页用六个节点把作业内容重新组织为一张系统地图。
+            </p>
+          </div>
+          <div class="quick-map">
+            <article class="map-node reveal" style="--node-color: #22d3ee">
+              <small>01 / COMPUTE</small>
+              <h3>图灵机与状态机</h3>
+              <p>符号、存储、规则与状态转移解释“机器为什么能计算”。</p>
+            </article>
+            <article class="map-node reveal" style="--node-color: #f97316">
+              <small>02 / CPU</small>
+              <h3>ISA 与微架构</h3>
+              <p>软件看到顺序语义，硬件内部用流水线、预测和乱序提升吞吐。</p>
+            </article>
+            <article class="map-node reveal" style="--node-color: #a3e635">
+              <small>03 / GPU</small>
+              <h3>CUDA 并行模型</h3>
+              <p>kernel launch 把成千上万相似任务投递给 SM 和 warp 调度器。</p>
+            </article>
+            <article class="map-node reveal" style="--node-color: #c084fc">
+              <small>04 / TOOLCHAIN</small>
+              <h3>编译到运行时</h3>
+              <p>编译器、链接器、加载器和系统调用把源码推进真实系统。</p>
+            </article>
+            <article class="map-node reveal" style="--node-color: #fb7185">
+              <small>05 / DEVICE</small>
+              <h3>驱动与固件</h3>
+              <p>驱动对外抽象设备，固件在设备内部落实低级控制。</p>
+            </article>
+            <article class="map-node reveal" style="--node-color: #38bdf8">
+              <small>06 / RESOURCE</small>
+              <h3>文件系统与虚拟化</h3>
+              <p>ZFS、VM、容器解释资源如何被命名、隔离、调度和编排。</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="instruction">
+        <div class="section-inner">
+          <div class="pipeline">
+            <div>
+              <div class="section-head reveal">
+                <div class="eyebrow">Instruction Journey</div>
+                <h2>一条指令看似顺序执行，内部其实是一座并行工厂。</h2>
+                <p>
+                  作业的第二问强调：ISA 是 CPU 对外承诺的接口，微架构可以为了性能重排、预测和并行，但最终提交必须保持程序可见结果正确。
+                </p>
+              </div>
+              <div class="flow">
+                <article class="flow-step reveal" style="--step-color: #22d3ee">
+                  <span class="icon-box"><svg class="icon" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7" /></svg></span>
+                  <div>
+                    <h3>Fetch / Decode</h3>
+                    <p>PC 指向下一条指令，取指单元从缓存读入机器码，译码器把 ISA 指令拆成内部 uops。</p>
+                  </div>
+                </article>
+                <article class="flow-step reveal" style="--step-color: #f97316">
+                  <span class="icon-box"><svg class="icon" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" /></svg></span>
+                  <div>
+                    <h3>Rename / Schedule</h3>
+                    <p>寄存器重命名消除假相关，调度器让已经准备好的 uops 先进入 ALU、FPU 或 Load/Store 单元。</p>
+                  </div>
+                </article>
+                <article class="flow-step reveal" style="--step-color: #a3e635">
+                  <span class="icon-box"><svg class="icon" viewBox="0 0 24 24"><path d="M4 4h16v16H4z" /><path d="M9 9h6v6H9z" /></svg></span>
+                  <div>
+                    <h3>Execute / Memory</h3>
+                    <p>算术、逻辑、分支和访存并行发生；Cache 层级负责用局部性隐藏 DRAM 延迟。</p>
+                  </div>
+                </article>
+                <article class="flow-step reveal" style="--step-color: #c084fc">
+                  <span class="icon-box"><svg class="icon" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></svg></span>
+                  <div>
+                    <h3>Write Back / Commit</h3>
+                    <p>CPU 内部可以乱序执行，但提交阶段要按程序顺序更新体系结构状态，这就是“看起来正确”的边界。</p>
+                  </div>
+                </article>
+              </div>
+            </div>
+            <aside class="chip-stack reveal" aria-label="芯片动效图">
+              <div class="chip-visual">
+                <span class="bus h1"></span>
+                <span class="bus h2"></span>
+                <span class="bus v1"></span>
+                <span class="bus v2"></span>
+                <span class="die"></span>
+                <span class="pulse-dot"></span>
+                <span class="pulse-dot"></span>
+                <span class="pulse-dot"></span>
+              </div>
+              <div class="glass-panel">
+                <h3>关键判断</h3>
+                <p style="margin-top: 10px; color: var(--muted); line-height: 1.66">
+                  CPU 的本质不是机械地“取一条、执行一条”，而是在 ISA 承诺的边界内，用微架构隐藏延迟、扩大并行度、提升吞吐。
+                </p>
+              </div>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="chapters">
+        <div class="section-inner">
+          <div class="section-head reveal">
+            <div class="eyebrow">Six Questions</div>
+            <h2>六个问题，六层抽象。</h2>
+            <p>每张卡片对应作业中的一个问题，保留核心论点，适合课堂汇报或答辩时快速展开。</p>
+          </div>
+          <div class="chapter-grid">
+            <article class="chapter reveal">
+              <div class="chapter-top">
+                <div><span class="chapter-num">Q01</span><h3>为什么能计算？</h3></div>
+                <svg class="icon" viewBox="0 0 24 24"><path d="M4 7h16M4 17h16M7 4v16M17 4v16" /></svg>
+              </div>
+              <p>图灵机用纸带、读写头、有限状态控制器和规则表说明通用计算的最小条件。</p>
+              <ul class="mini-list"><li>分支负责选择</li><li>循环/递归负责重复</li><li>可增长存储负责记忆</li></ul>
+            </article>
+            <article class="chapter reveal">
+              <div class="chapter-top">
+                <div><span class="chapter-num">Q02</span><h3>指令怎么跑起来？</h3></div>
+                <svg class="icon" viewBox="0 0 24 24"><path d="M9 18h6M10 22h4M7 14a6 6 0 1 1 10 0c-.8.8-1.4 1.7-1.8 3H8.8c-.4-1.3-1-2.2-1.8-3Z" /></svg>
+              </div>
+              <p>机器码经译码变为 uops，进入流水线和执行单元，最终按顺序提交。</p>
+              <ul class="mini-list"><li>ISA 是软件看见的承诺</li><li>微码实现复杂指令</li><li>乱序执行不改变可观察语义</li></ul>
+            </article>
+            <article class="chapter reveal">
+              <div class="chapter-top">
+                <div><span class="chapter-num">Q03</span><h3>GPU 为何适合并行？</h3></div>
+                <svg class="icon" viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" /></svg>
+              </div>
+              <p>CPU 擅长低延迟控制，GPU 擅长高吞吐的数据并行。CUDA 则把并行任务组织成 grid、block、warp 和 thread。</p>
+              <ul class="mini-list"><li>kernel launch 是任务投递</li><li>SM 以 warp 为单位调度</li><li>occupancy 反映资源利用</li></ul>
+            </article>
+            <article class="chapter reveal">
+              <div class="chapter-top">
+                <div><span class="chapter-num">Q04</span><h3>源码如何碰到硬件？</h3></div>
+                <svg class="icon" viewBox="0 0 24 24"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6" /></svg>
+              </div>
+              <p>编译、链接、加载、运行时和系统调用共同完成从源码到进程、再到内核服务的转译。</p>
+              <ul class="mini-list"><li>API 面向源码</li><li>ABI 面向二进制</li><li>系统调用跨越用户态与内核态</li></ul>
+            </article>
+            <article class="chapter reveal">
+              <div class="chapter-top">
+                <div><span class="chapter-num">Q05</span><h3>OS 如何控制设备？</h3></div>
+                <svg class="icon" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z" /></svg>
+              </div>
+              <p>驱动把 OS 的通用请求翻译成设备命令，固件在设备内部处理初始化、调度、错误恢复和低级控制。</p>
+              <ul class="mini-list"><li>驱动偏对外抽象</li><li>固件偏对内控制</li><li>两者共同完成设备链路</li></ul>
+            </article>
+            <article class="chapter reveal">
+              <div class="chapter-top">
+                <div><span class="chapter-num">Q06</span><h3>资源如何被抽象隔离？</h3></div>
+                <svg class="icon" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.7l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.7l7 4a2 2 0 0 0 2 0l7-4a2 2 0 0 0 1-1.7Z" /><path d="M3.3 7 12 12l8.7-5M12 22V12" /></svg>
+              </div>
+              <p>文件系统解释块设备，ZFS 统一文件与卷管理，虚拟机和容器分别在硬件层与 OS 层提供隔离。</p>
+              <ul class="mini-list"><li>UUID 比 /dev/sdX 稳定</li><li>ZFS 端到端校验</li><li>VM 边界厚，容器启动快</li></ul>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="systems">
+        <div class="section-inner">
+          <div class="section-head reveal">
+            <div class="eyebrow">System Layers</div>
+            <h2>真正的计算机，是多层翻译在同一时刻协作。</h2>
+            <p>下面把作业中的“读文件、发网络包、启动 GPU kernel”抽象为统一层级：每一层只承诺一部分接口，把细节留给下一层。</p>
+          </div>
+          <div class="layer-board reveal">
+            <div class="layer-row">
+              <strong>应用 / API</strong>
+              <p>调用 read、socket、cudaMalloc、cudaLaunchKernel 等源码层接口。</p>
+              <span class="badge" style="--badge-color: #22d3ee">源码语义</span>
+            </div>
+            <div class="layer-row">
+              <strong>运行时 / libc</strong>
+              <p>处理语言初始化、内存管理、标准库封装、CUDA Runtime 资源管理。</p>
+              <span class="badge" style="--badge-color: #f97316">支撑环境</span>
+            </div>
+            <div class="layer-row">
+              <strong>系统调用 / 内核</strong>
+              <p>通过受控入口进入内核态，检查权限，调度文件系统、网络栈或驱动。</p>
+              <span class="badge" style="--badge-color: #a3e635">特权边界</span>
+            </div>
+            <div class="layer-row">
+              <strong>驱动 / 固件</strong>
+              <p>驱动构造命令队列和 DMA，固件落实设备内部时序、队列、纠错与调度。</p>
+              <span class="badge" style="--badge-color: #c084fc">设备控制</span>
+            </div>
+            <div class="layer-row">
+              <strong>真实硬件</strong>
+              <p>CPU 执行指令，GPU 的 SM 执行 kernel，SSD 控制器读写 NAND，网卡发送物理信号。</p>
+              <span class="badge" style="--badge-color: #fb7185">状态变化</span>
+            </div>
+          </div>
+
+          <div class="cards" style="margin-top: 18px">
+            <article class="card reveal">
+              <h3>CPU vs GPU</h3>
+              <p>CPU 把更多资源用于低延迟、复杂控制和缓存；GPU 把更多晶体管用于海量计算单元和显存带宽。</p>
+            </article>
+            <article class="card reveal">
+              <h3>驱动 vs 固件</h3>
+              <p>驱动理解 OS、权限、进程和资源；固件理解设备内部电路、寄存器、传感器和时序。</p>
+            </article>
+            <article class="card reveal">
+              <h3>VM vs Container</h3>
+              <p>虚拟机提供虚拟硬件和 Guest OS，隔离更厚；容器共享宿主机内核，启动更快，适合弹性部署。</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="summary">
+        <div class="section-inner">
+          <div class="section-head reveal">
+            <div class="eyebrow">Final Thesis</div>
+            <h2>最终结论：抽象让系统可用，翻译让系统真实。</h2>
+          </div>
+          <div class="quote reveal">
+            现代计算机不是某一个单独部件，而是一套抽象机制与真实机器之间的稳定映射。高层软件之所以能运行，是因为每一层都向上提供简洁接口，向下完成复杂翻译。
+          </div>
+          <div class="legend-row" style="margin-top: 18px">
+            <div class="legend reveal" style="--legend-color: #22d3ee"><strong>表达</strong><p>图灵机、状态机和算法描述可计算过程。</p></div>
+            <div class="legend reveal" style="--legend-color: #f97316"><strong>执行</strong><p>ISA、机器码、uops、流水线把语义压进硬件节奏。</p></div>
+            <div class="legend reveal" style="--legend-color: #a3e635"><strong>控制</strong><p>OS、系统调用、驱动和固件把硬件能力变成安全服务。</p></div>
+            <div class="legend reveal" style="--legend-color: #c084fc"><strong>隔离</strong><p>文件系统、虚拟机和容器让资源可以被命名、共享与保护。</p></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      const root = document.documentElement;
+      const progressBar = document.getElementById("progressBar");
+      const navLinks = [...document.querySelectorAll("#navLinks a")];
+      const questionSections = [...document.querySelectorAll(".question-detail")];
+      const homeView = document.querySelector(".hero");
+
+      const detailedAnswers = {
+        "1.1": [
+          "图灵机是一种极简但足够强的计算模型：纸带负责保存输入、输出和中间结果，读写头负责读取与改写当前位置的符号，有限状态控制器保存机器当前处于什么状态，规则表则规定“当前状态 + 当前符号”时下一步该写什么、往哪里移动、进入什么新状态。",
+          "现代计算机虽然远比图灵机复杂，但逻辑对应仍然清晰：内存、磁盘、寄存器、SSD、显存等都是存储；CPU/GPU 执行单元和存储控制器承担读写；PC、状态寄存器和控制单元保存并驱动状态；程序、机器指令、ISA 语义和控制流代码则相当于规则表。因此计算机能计算，本质上是因为它能持续执行可定义的状态转移。"
+        ],
+        "1.2": [
+          "图灵完备表示一个系统在理论上可以模拟图灵机，也就是只要给出足够时间和存储，它能够表达任何可计算过程。它不是说系统一定快、一定实用，而是说表达能力足够通用。",
+          "分支提供按条件选择路径的能力，循环或递归提供反复应用规则的能力，可增长存储提供保存任意规模中间状态的能力。没有分支，程序不能根据输入改变行为；没有循环，程序只能执行固定长度步骤；没有可扩展存储，复杂计算很快会被容量限制住。"
+        ],
+        "1.3": [
+          "“万物皆可计算”更准确地说，是许多对象和过程可以被形式化、编码，并用算法描述其状态变化。它强调逻辑上的可表达性，而不是现实中所有问题都能被快速、准确、低成本地解决。",
+          "现实边界主要有三类：停机问题这类不可判定问题说明并非所有程序性质都有通用算法；某些问题虽然可计算，但复杂度极高，现实时间内无法求解；现实建模还会受到数据缺失、噪声、物理误差和社会行为不确定性的影响。"
+        ],
+        "1.4": [
+          "状态机用“状态、输入、转换规则”描述系统行为。系统在某一时刻处于一个状态，读入输入后根据规则进入下一个状态。它适合描述协议、编译器词法分析、操作系统调度、交易策略、安全检测等阶段明确的系统。",
+          "DFA 的特点是给定当前状态和输入，下一状态唯一确定；NFA 则允许多个下一状态，也可以存在不消耗输入的空转移。NFA 更像同时探索多条可能路径，表达上常更简洁；但在正则语言表达能力上，DFA 与 NFA 等价，实际实现时常把 NFA 转换为 DFA。"
+        ],
+        "1.5": [
+          "用状态机看复杂系统，关键是把“连续、混乱、难观察”的行为拆成有限状态和明确转移。例如交易策略可拆成空仓、观察、建仓、持仓、减仓、止损、退出；输入可以是价格突破、均线交叉、成交量变化、风险阈值触发等。",
+          "这种方法的价值是可调试、可回测、可发现异常路径。例如“持仓状态下没有止损转移”就是明显风险。恶意程序持久化也可画成启动、隐藏、检测、重新注册、等待触发的闭环，安全人员可以据此切断关键转移。"
+        ],
+        "2.1": [
+          "现代计算机的存储不是一个单一空间，而是多级层次：寄存器最接近执行单元，速度最快但数量极少；L1/L2/L3 Cache 用来缓存热点指令和数据；DRAM 保存进程代码、堆、栈和运行数据；SSD 则负责长期保存程序、文件和系统数据。",
+          "这种层级设计来自速度、容量、成本和功耗的折中。越靠近 CPU 的存储访问路径越短、结构越复杂、面积成本越高，因此容量小；越远离 CPU 的存储容量更大、成本更低，但延迟更高。缓存层级利用时间局部性和空间局部性，把常用数据提前放在更快的位置。"
+        ],
+        "2.2": [
+          "从程序员视角看，机器指令似乎按 PC 顺序一条条执行；但在 CPU 内部，一条指令通常会经历取指、译码、取操作数、执行、访存、写回和提交。取指根据 PC 从指令缓存读机器码，译码把机器码解释为内部可调度的微操作。",
+          "执行阶段可能由 ALU、FPU、分支单元或 Load/Store 单元完成。访存指令还要经过缓存层级。写回只是把结果写入内部结果位置，真正让结果对程序可见的是 Commit。Commit 保证即使内部乱序执行，最终体系结构状态仍按程序顺序更新。"
+        ],
+        "2.3": [
+          "ISA 是 Instruction Set Architecture，即指令集架构。它规定软件能看到的抽象机器：有哪些指令、寄存器如何命名、内存如何寻址、异常和中断如何发生、特权级如何切换、数据类型和指令编码如何定义。",
+          "说 ISA 是 CPU 对外承诺的接口，是因为编译器、操作系统和应用只需要相信这套语义。不同微架构可以共享同一 ISA，例如同为 x86-64 的 CPU 内部流水线、缓存、分支预测器可能完全不同，但只要执行同一套机器码并给出同样可观察结果，上层软件就能运行。"
+        ],
+        "2.4": [
+          "机器码是内存中真实存放的二进制指令编码，属于 ISA 的具体表现形式。CPU 译码器读取机器码后，会把复杂或普通指令拆成更细粒度的内部微操作 uops，再交给调度器和执行单元处理。",
+          "微码是 CPU 内部辅助实现复杂 ISA 指令的一层低级控制序列，常用于复杂指令或特殊行为。流水线则是微架构组织方式，让多条指令的不同阶段重叠进行，从而提高吞吐。ISA 规定外部语义，uops 和流水线属于内部实现。"
+        ],
+        "2.5": [
+          "现代 CPU 不能理解为简单的“取一条、执行一条、再取下一条”。为了性能，它会用流水线重叠多个阶段，用超标量在一个周期发射多条指令，用乱序执行让已经准备好的指令先执行，用分支预测提前选择可能路径。",
+          "寄存器重命名还能消除写后读、写后写等假相关，使更多指令可并行。关键点是：CPU 内部为了性能可以预测、并行、乱序，但在 ISA 层面对软件提供的仍是顺序一致的抽象，最终提交不能改变程序可观察结果。"
+        ],
+        "3.1": [
+          "CPU 与 GPU 都是可编程处理器，但目标不同。CPU 面向通用控制任务，强调低延迟、强单核性能、复杂分支处理和快速响应 OS 事件；GPU 面向大量相似计算任务，强调高吞吐、海量并行和数据并行。",
+          "因此 CPU 常把大量晶体管用于分支预测、乱序执行、大缓存和复杂控制逻辑；GPU 则把更多资源用于计算单元和显存带宽。矩阵乘法、图像处理、深度学习和科学计算能拆成大量同构运算，所以适合 GPU。"
+        ],
+        "3.2": [
+          "CUDA 不是单独的库，而是 NVIDIA 提供的 GPU 通用计算体系。它包含 C/C++ 扩展形式的编程模型，用 kernel、thread、block、grid、shared memory 等概念描述并行任务。",
+          "它还包含 nvcc 编译工具链、CUDA Runtime、GPU Driver 和硬件执行体系。Runtime 提供 cudaMalloc、cudaMemcpy、cudaLaunchKernel 等接口；Driver 管理上下文、显存、命令队列和同步；GPU 硬件中的 SM、warp 调度器、寄存器和内存层次负责执行。"
+        ],
+        "3.3": [
+          "CUDA 程序通常由 CPU 端准备输入数据，然后通过 cudaMalloc 在 GPU global memory 申请显存，通过 cudaMemcpy 把数据从主机内存复制到显存，再调用 kernel launch 指定 grid、block、thread 组织结构。",
+          "GPU 接收任务后，把 block 分配到不同 SM，以 warp 为单位调度 thread 执行。同一个 kernel 的每个 thread 执行相同程序但处理不同数据。计算结果写回 global memory 后，CPU 再把结果拷回主机内存并继续后续处理。"
+        ],
+        "3.4": [
+          "kernel launch 不是普通函数调用，因为普通函数调用通常在同一处理器、同一调用栈中跳转执行并返回；kernel launch 是 CPU 向另一个处理器投递并行任务，描述的是一批线程如何在 GPU 上组织和运行。",
+          "它需要传递 kernel 入口、参数、grid/block 维度、shared memory 大小和 stream 等信息。调用会经过 CUDA Runtime、Driver、命令缓冲区和 GPU 调度器。CPU 发出任务后 GPU 通常异步执行，直到同步或读回结果时才需要等待。"
+        ],
+        "3.5": [
+          "thread 是 CUDA 的最小逻辑执行单元；warp 是 GPU 实际调度的基本单位，通常包含 32 个 thread；block 是线程块，同一 block 内线程可共享 shared memory 并同步；grid 是一次 kernel launch 形成的 block 集合。",
+          "SM 是 GPU 的流多处理器，block 被分配到 SM 上，warp 在 SM 内调度。register 是线程私有高速存储，shared memory 是 block 内共享片上存储，global memory 容量大但延迟高。occupancy 表示 SM 上活跃 warp 数占最大可驻留 warp 数的比例，但并不是越高一定越快，还要看访存、寄存器压力和分支发散。"
+        ],
+        "3.6": [
+          "PTX 可以理解为 NVIDIA GPU 的中间表示或虚拟 ISA。它比 C/C++ 更接近硬件，但仍然不是某一代 GPU 最终执行的机器指令。PTX 的价值是保留一定可移植性，驱动或后端编译器能针对具体 GPU 架构再优化。",
+          "SASS 则是面向具体 NVIDIA GPU 架构的机器级指令，是硬件最终执行的形式。不同 GPU 架构的 SASS 细节可能不同，所以 PTX 更像中间层，SASS 才是最终落到硬件上的编码。"
+        ],
+        "4.1": [
+          "源码变成可执行文件，首先要经过编译器。编译器会做词法分析、语法分析、语义分析、中间表示生成、优化和目标代码生成。对于 C/C++，单个源文件通常先变成目标文件，里面包含机器码片段、符号表、重定位信息和调试信息。",
+          "目标文件还不是完整程序，因为很多函数调用、全局变量地址和外部库符号尚未确定。链接器会把多个目标文件和库合并，完成符号解析和重定位，最终生成可执行文件。CUDA 程序还会区分主机端代码和设备端代码，设备端可能生成 PTX 或特定架构代码。"
+        ],
+        "4.2": [
+          "编译器负责把源码翻译为目标代码，并进行优化；链接器负责合并目标文件与库，解决符号引用，修正地址；加载器则在程序启动时由操作系统把可执行文件映射进进程地址空间。",
+          "加载后形成的进程映像通常包括代码段、只读数据段、已初始化数据段、BSS、堆、栈和动态库映射区域。动态链接器还会在运行前或运行时解析共享库符号，使程序能够调用外部库函数。"
+        ],
+        "4.3": [
+          "运行时不是加载器。加载器主要负责把可执行文件映射到内存，而运行时负责程序真正跑起来之后的语言语义支撑。例如 C 运行时处理程序入口、全局对象初始化、堆管理、标准 I/O；Java/Python 运行时处理对象模型、解释执行、异常和垃圾回收。",
+          "CUDA Runtime 也是运行时的一种，它负责显存申请、数据拷贝、kernel launch 和 stream 管理。没有运行时，许多高级语言或编程模型的语义无法直接落到裸硬件上。"
+        ],
+        "4.4": [
+          "API 是源码层接口，面向程序员和编译器，例如 printf、read、cudaMalloc。ABI 是二进制层接口，规定函数调用约定、寄存器使用、栈布局、符号命名和二进制兼容规则。API 兼容不一定 ABI 兼容。",
+          "libc/CRT 提供标准库函数、启动代码、内存管理和 I/O 封装；动态库是可被多个程序共享装载的二进制代码；系统调用则是用户态请求内核服务的受控入口，用于文件、进程、网络、内存管理等内核功能。"
+        ],
+        "4.5": [
+          "普通函数调用发生在用户态内部，程序把参数放入寄存器或栈，跳转到函数地址执行，执行完返回。系统调用不同，它需要从用户态进入内核态，触发 CPU 权限级切换。",
+          "用户程序不能直接操作硬件、页表、调度器和文件系统内部结构，否则系统稳定性和安全性会崩溃。系统调用通过 syscall、sysenter 或类似机制进入内核，内核验证参数和权限后执行服务，再把结果和错误码返回用户态。"
+        ],
+        "4.6": [
+          "以读文件为例，应用调用高级文件 API 或 read，标准库封装系统调用，CPU 执行 syscall 进入内核。内核根据文件描述符找到文件对象和路径，再通过 VFS、具体文件系统驱动、页缓存、块设备层和存储驱动定位数据。",
+          "如果数据不在页缓存，SSD 控制器和固件会完成实际闪存读取，数据经 DMA 回到内存，内核再返回给用户程序。发网络包会经过 socket API、内核协议栈和网卡驱动；启动 GPU kernel 则经过 CUDA Runtime、Driver、命令缓冲区、GPU 固件或硬件调度器。"
+        ],
+        "5.1": [
+          "驱动是操作系统中的硬件控制软件。操作系统本身不可能内置每种硬件的全部细节，所以需要驱动把“读磁盘、发网络包、提交 GPU 任务”这类通用请求翻译成具体设备能理解的寄存器配置、队列描述符和命令格式。",
+          "驱动通常运行在内核态或与内核紧密协作，负责 DMA 描述符组织、中断处理、错误恢复、设备状态管理和资源权限控制。因此驱动错误往往影响整个系统稳定性，严重时会导致内核崩溃。"
+        ],
+        "5.2": [
+          "GPU 驱动的职责很宽：启动时识别 GPU 型号、初始化寄存器、加载必要固件；运行时分配、映射和回收显存；把 CUDA、OpenGL、DirectX、Vulkan 等上层 API 请求转换为 GPU 命令。",
+          "它还要构造命令缓冲区、管理队列、处理中断与同步、在不同进程或任务之间进行上下文切换，协调多个任务对计算单元和显存带宽的使用，并根据负载处理功耗、温度、频率和错误恢复。"
+        ],
+        "5.3": [
+          "固件是运行在设备内部控制器上的嵌入式程序，位置比驱动更靠近硬件。它不直接面向普通应用，而是负责设备内部初始化、调度、错误处理、低级控制和时序管理。",
+          "例如 GPU 固件可协助初始化、内部调度和功耗管理；网卡固件可处理队列和部分协议卸载；SSD 固件负责闪存映射层、磨损均衡、坏块管理、垃圾回收和纠错；键鼠固件负责扫描按键、去抖动和上报输入事件。"
+        ],
+        "5.4": [
+          "驱动运行在主机操作系统中，面向 OS、应用、API、权限和资源管理；固件运行在设备内部微控制器或专用控制单元中，面向设备内部电路、寄存器、传感器和时序。",
+          "从抽象方向看，驱动偏“对外”：把硬件能力包装成操作系统可管理的接口；固件偏“对内”：把驱动提交的命令落实为设备内部动作。二者并不是谁替代谁，而是分别处在主机和设备两侧。"
+        ],
+        "5.5": [
+          "如果把所有逻辑放进驱动，驱动会过于庞大，内核复杂度、攻击面和崩溃风险都会上升；同时某些设备内部时序、纠错和功耗控制离硬件太远，响应不够快。",
+          "如果把所有逻辑放进固件，设备成本、开发难度和升级风险会上升，而且固件难以理解主机 OS 的进程、权限、虚拟内存和多用户隔离需求。现实系统采用分层协作：驱动负责 OS 集成和资源策略，固件负责近硬件控制。"
+        ],
+        "5.6": [
+          "以 cudaLaunchKernel 为例，应用先调用 CUDA Runtime API，传入 kernel 函数、参数、grid/block 维度、shared memory 大小和 stream。Runtime 与 Driver 交互，Driver 确认 GPU 上下文、显存地址、代码对象和任务依赖。",
+          "随后驱动构造命令缓冲区，把 kernel 参数、代码入口、线程组织和资源需求写入 GPU 可读取的结构，再通过寄存器写入、doorbell 或队列通知 GPU。GPU 侧固件或硬件调度器读取命令，将 block 分配到 SM 执行，完成后通过中断或同步对象通知 CPU。"
+        ],
+        "6.1": [
+          "/dev/sdb1 表示 Linux 中识别到的第二块 SCSI/SATA/USB 类块设备 sdb 上的第一个分区。这里的 sdb 是设备枚举名，1 是分区编号。它看起来像固定路径，但并不保证永久稳定。",
+          "如果 fstab 写死 /dev/sdX，磁盘插拔顺序、控制器识别顺序、启动时序或新增硬盘都可能让原来的 sdb 变成 sdc，导致挂载失败或挂错磁盘。更稳妥的是使用 UUID、PARTUUID 或 LABEL，因为它们绑定文件系统或分区身份，而不是临时枚举顺序。"
+        ],
+        "6.2": [
+          "分区是磁盘上的物理或逻辑区域划分，属于块设备层面的边界；文件夹是文件系统内部的目录对象，用文件名和路径组织文件。分区可以包含文件系统，文件系统中才有目录、文件、inode、权限和路径结构。",
+          "文件系统既“在硬盘上”，也“在操作系统里”。说它在硬盘上，是因为 superblock、inode 表、目录项、数据块和日志等结构真实写在磁盘分区上；说它在 OS 里，是因为需要文件系统驱动解释这些结构，否则磁盘上只是块数据。"
+        ],
+        "6.3": [
+          "传统存储常把硬盘交给 RAID 卡或 LVM 做卷管理，再在逻辑卷上创建文件系统。ZFS 则把文件系统、卷管理、RAID、数据校验和快照整合在一起，直接管理多个磁盘形成存储池，再从池中创建数据集或卷。",
+          "这种一体化设计让 ZFS 同时理解文件语义和底层块布局，因此可以做端到端校验、写时复制、快照、压缩、去重和自修复。传统分层里文件系统和 RAID 卡彼此看不见细节，ZFS 则把这些信息统一管理。"
+        ],
+        "6.4": [
+          "RAID 卡通常把多块硬盘组合成一个或多个逻辑盘暴露给操作系统，很多底层细节被控制器隐藏。HBA 更像主机总线适配器，主要负责把硬盘连接给系统，不主动做复杂 RAID 抽象。",
+          "ZFS 推荐 HBA IT 模式，是因为它希望直接看到每一块真实硬盘，从而自己完成校验、冗余、自修复和故障定位。如果 RAID 卡隐藏硬盘细节，ZFS 无法准确知道哪块盘出问题，也可能与 RAID 缓存策略产生一致性风险。"
+        ],
+        "6.5": [
+          "虚拟机的本质是 Hypervisor 为 Guest OS 构造的一套虚拟硬件环境。Guest OS 以为自己独占 CPU、内存、磁盘、网卡和中断，但这些资源实际由 Hypervisor 统一管理、调度和映射。",
+          "Guest 看到的 vCPU 最终会被调度到物理 CPU 上；Guest 看到的连续物理内存由 Hypervisor 映射到宿主机真实物理内存；虚拟磁盘可能只是宿主机文件或块设备；虚拟网卡最终由虚拟交换机或宿主机网卡发送。"
+        ],
+        "6.6": [
+          "VM Entry 是 CPU 从 Hypervisor 进入 Guest OS 执行的过程；VM Exit 是 Guest 执行敏感操作或发生特定事件时退出到 Hypervisor 的过程。VT-x 和 AMD-V 是硬件虚拟化扩展，使普通指令大多能直接在物理 CPU 上执行。",
+          "EPT/NPT 是二级地址转换机制，用于把 Guest 物理地址高效映射到宿主机真实物理地址。现代虚拟机不是全模拟，因为全模拟性能很低；硬件虚拟化让大多数指令原生执行，只在特权状态、I/O、中断、页表控制等场景触发 VM Exit。"
+        ],
+        "6.7": [
+          "Hypervisor 位于虚拟机层，负责提供虚拟硬件，让每个 Guest OS 以为自己运行在独立机器上。Docker 和 containerd 位于容器运行层，容器通常共享宿主机内核，只隔离进程、网络、文件系统视图和资源限制。",
+          "Kubernetes 位于更高层，负责跨节点编排容器，包括调度、服务发现、滚动更新、扩缩容和故障恢复。简单说，虚拟机的隔离边界在硬件虚拟化层，容器的隔离边界在操作系统层，Kubernetes 管的是多机器、多容器的部署秩序。"
+        ]
+      };
+
+      function paragraphsFor(key) {
+        return detailedAnswers[key] || ["这一小题围绕原作业答案展开，用核心概念、系统链路和工程边界说明问题。"];
+      }
+
+      document.querySelectorAll("article.subquestion").forEach((article) => {
+        const heading = article.querySelector("h3");
+        const key = heading?.querySelector("span")?.textContent?.trim() || "";
+        const expandedCard = document.createElement("article");
+        expandedCard.className = article.className;
+        expandedCard.style.cssText = article.style.cssText;
+
+        const title = document.createElement("h3");
+        while (heading?.firstChild) title.appendChild(heading.firstChild);
+        expandedCard.appendChild(title);
+
+        article.querySelectorAll("p").forEach((paragraph) => paragraph.remove());
+        const answerBody = document.createElement("div");
+        answerBody.className = "answer-body";
+        paragraphsFor(key).forEach((text) => {
+          const paragraph = document.createElement("p");
+          paragraph.textContent = text;
+          answerBody.appendChild(paragraph);
+        });
+        expandedCard.appendChild(answerBody);
+
+        const tags = article.querySelector(".answer-tags");
+        if (tags) expandedCard.appendChild(tags);
+        article.replaceWith(expandedCard);
+      });
+
+      questionSections.forEach((section) => {
+        const inner = section.querySelector(".section-inner");
+        const toolbar = document.createElement("div");
+        toolbar.className = "detail-toolbar";
+        toolbar.innerHTML = `
+          <button class="back-button" type="button" aria-label="返回首页">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M19 12H5M11 18l-6-6 6-6" /></svg>
+            返回
+          </button>
+        `;
+        inner.prepend(toolbar);
+        toolbar.querySelector("button").addEventListener("click", () => showHome());
+      });
+
+      function setActiveNav(target) {
+        navLinks.forEach((link) => link.classList.toggle("active", link.getAttribute("href") === target));
+      }
+
+      function prepareDetail(section) {
+        section.querySelectorAll(".reveal").forEach((item) => item.classList.add("visible"));
+      }
+
+      function markTransition() {
+        document.body.classList.remove("view-transitioning");
+        window.requestAnimationFrame(() => {
+          document.body.classList.add("view-transitioning");
+          window.setTimeout(() => document.body.classList.remove("view-transitioning"), 420);
+        });
+      }
+
+      function showHome(options = {}) {
+        markTransition();
+        document.body.classList.remove("detail-mode");
+        questionSections.forEach((section) => section.classList.remove("active"));
+        homeView?.classList.add("visible");
+        homeView?.classList.remove("view-enter");
+        window.requestAnimationFrame(() => homeView?.classList.add("view-enter"));
+        setActiveNav("#questions");
+        window.scrollTo(0, 0);
+        if (!options.replace) history.pushState({ view: "home" }, "", location.pathname);
+        updateProgress();
+      }
+
+      function showQuestion(id, options = {}) {
+        const section = document.getElementById(id);
+        if (!section) return;
+        markTransition();
+        document.body.classList.add("detail-mode");
+        questionSections.forEach((item) => item.classList.toggle("active", item === section));
+        prepareDetail(section);
+        setActiveNav(`#${id}`);
+        window.scrollTo(0, 0);
+        if (!options.replace) history.pushState({ view: id }, "", `#${id}`);
+        updateProgress();
+      }
+
+      document.querySelectorAll('a[href^="#"]').forEach((link) => {
+        link.addEventListener("click", (event) => {
+          const target = link.getAttribute("href");
+          if (!target) return;
+          if (target === "#top" || target === "#questions") {
+            event.preventDefault();
+            showHome();
+            return;
+          }
+          const id = target.slice(1);
+          if (document.getElementById(id)?.classList.contains("question-detail")) {
+            event.preventDefault();
+            showQuestion(id);
+          }
+        });
+      });
+
+      function updateProgress() {
+        const scrollTop = window.scrollY || document.documentElement.scrollTop;
+        const height = document.documentElement.scrollHeight - window.innerHeight;
+        const progress = height > 0 ? (scrollTop / height) * 100 : 0;
+        progressBar.style.width = `${Math.min(100, Math.max(0, progress))}%`;
+      }
+
+      const revealObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("visible");
+              revealObserver.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.12 }
+      );
+
+      document.querySelectorAll(".reveal").forEach((item) => revealObserver.observe(item));
+      window.addEventListener("scroll", updateProgress, { passive: true });
+      updateProgress();
+
+      document.getElementById("themeToggle").addEventListener("click", () => {
+        const next = root.dataset.theme === "dark" ? "light" : "dark";
+        root.dataset.theme = next;
+        try {
+          localStorage.setItem("computerPrinciplesThemeV2", next);
+        } catch {}
+      });
+
+      try {
+        const savedTheme = localStorage.getItem("computerPrinciplesThemeV2");
+        if (savedTheme === "light" || savedTheme === "dark") root.dataset.theme = savedTheme;
+      } catch {}
+
+      window.addEventListener("popstate", () => {
+        const id = location.hash.slice(1);
+        if (document.getElementById(id)?.classList.contains("question-detail")) {
+          showQuestion(id, { replace: true });
+        } else {
+          showHome({ replace: true });
+        }
+      });
+
+      const initialId = location.hash.slice(1);
+      if (document.getElementById(initialId)?.classList.contains("question-detail")) {
+        showQuestion(initialId, { replace: true });
+      } else {
+        history.replaceState({ view: "home" }, "", location.pathname);
+        showHome({ replace: true });
+      }
+    </script>
+  </body>
+</html>
